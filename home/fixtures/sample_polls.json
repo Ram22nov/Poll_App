@@ -1,0 +1,22 @@
+[
+  {
+    "model": "home.poll",
+    "pk": 1,
+    "fields": {
+      "statement": "Which language do you use most?",
+      "option1": "Python",
+      "option2": "C++",
+      "option3": "Something else"
+    }
+  },
+  {
+    "model": "home.poll",
+    "pk": 2,
+    "fields": {
+      "statement": "When do you write your best code?",
+      "option1": "Morning",
+      "option2": "Afternoon",
+      "option3": "Late at night"
+    }
+  }
+]

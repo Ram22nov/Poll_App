@@ -1,47 +1,32 @@
-from django.shortcuts import render,redirect
-from home.models import poll
-from django.template import loader
-from django.http import HttpResponse
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+
 from home.forms import VoteForm
-from django.contrib.auth.decorators import login_required# Create your views here.
+from home.models import Poll, Vote
 
-@ login_required
-def all_polls(request):
-    all_polls = poll.objects.all()
-
-    context = {
-        'all_polls':all_polls,
-    }
-    template = loader.get_template('all_polls.html')
-
-    return HttpResponse(template.render(context,request))
 
 @login_required
-def poll_detail(request,poll_id):
-    req_poll = poll.objects.get(id=poll_id)
+def all_polls(request):
+    return render(request, "all_polls.html", {"all_polls": Poll.objects.order_by("id")})
 
-    if request.method == 'POST':
-        form = VoteForm(request.POST)
-        if form.is_valid():
-            selected_choice = form.cleaned_data['choice']
 
-            if selected_choice == '1':
-                req_poll.vote1+=1
-            elif selected_choice == '2':
-                req_poll.vote2+=1
-            elif selected_choice == '3':
-                req_poll.vote3+=1
-        
-            req_poll.save()
-            return redirect(f'/home/polls/{poll_id}/')
-    else:
-        form=VoteForm()
+@login_required
+def poll_detail(request, poll_id):
+    poll = get_object_or_404(Poll, id=poll_id)
+    form = VoteForm(poll, request.POST or None)
+
+    if form.is_valid():
+        _, created = Vote.objects.get_or_create(
+            poll=poll, user=request.user, defaults={"choice": form.cleaned_data["choice"]}
+        )
+        messages.info(request, "Vote saved." if created else "You have already voted.")
+        return redirect("poll-detail", poll_id=poll.id)
 
     context = {
-        'req_poll':req_poll,
-        'form':form,
+        "poll": poll,
+        "form": form,
+        "has_voted": poll.votes.filter(user=request.user).exists(),
+        "results": poll.results(),
     }
-
-    template = loader.get_template('poll_detail.html')
-
-    return HttpResponse(template.render(context,request))
+    return render(request, "poll_detail.html", context)

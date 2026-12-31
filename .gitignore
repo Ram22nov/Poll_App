@@ -1,3 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 db.sqlite3
-migrations
-__pycache__
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
